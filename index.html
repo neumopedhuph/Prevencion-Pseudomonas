@@ -1,0 +1,621 @@
+﻿<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prevención de infecciones por Pseudomona aeruginosa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .icon {
+            font-size: 3.5rem;
+            line-height: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* --- Estilos para Secciones Colapsables --- */
+        .collapsible-header {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 1.5rem;
+            /* Se añade un borde transparente para una transición suave */
+            border-bottom: 4px solid transparent;
+            transition: border-color 0.3s ease;
+            gap: 0.5rem; /* Espacio entre título y flecha */
+        }
+        
+        /* Estilos para el borde inferior cuando la sección está activa */
+        .collapsible-header.active-border-blue { border-color: #2563EB; }
+        .collapsible-header.active-border-purple { border-color: #6B21A8; }
+        .collapsible-header.active-border-red { border-color: #DC2626; }
+        .collapsible-header.active-border-orange { border-color: #F2A341; }
+        .collapsible-header.active-border-teal { border-color: #00A6A6; }
+
+
+        .toggle-icon {
+            width: 2rem; 
+            height: 2rem; 
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0; 
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        
+        .toggle-icon svg {
+           width: 1rem;
+           height: 1rem;
+           color: white;
+           stroke-width: 3;
+        }
+
+
+        .toggle-icon.rotated {
+            transform: rotate(180deg);
+        }
+        
+        /* Colores para los nuevos iconos */
+        .icon-bg-blue { background-color: #2563EB; }
+        .icon-bg-purple { background-color: #6B21A8; }
+        .icon-bg-red { background-color: #DC2626; }
+        .icon-bg-orange { background-color: #F2A341; }
+        .icon-bg-teal { background-color: #00A6A6; }
+
+
+        .collapsible-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.7s ease-in-out, opacity 0.5s ease-in-out;
+            border-radius: 0 0 1rem 1rem;
+        }
+        
+        /* --- Estilos para Tarjetas de Contenido y su animación --- */
+        .content-card {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            text-align: center;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            
+            /* Estado inicial para la animación de entrada */
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+
+
+        /* La clase .card-visible se añadirá con JS para activar la animación */
+        .content-card.card-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+
+
+
+        .content-card:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+
+        /* --- Estilos para el Modal --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+
+        .modal-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+
+        .modal-content {
+            background-color: white;
+            padding: 2.5rem; 
+            padding-top: 3rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 90%;
+            width: 450px;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+
+
+        .modal-overlay.visible .modal-content {
+            transform: scale(1);
+        }
+
+
+        .modal-close-button {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: transparent;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #6b7280;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+
+        .modal-close-button:hover {
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        
+        /* --- Botón "Volver Arriba" --- */
+        #back-to-top-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #0d9488;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+        }
+
+
+        #back-to-top-btn:hover {
+            background-color: #0f766e;
+        }
+
+
+        #back-to-top-btn.show {
+            display: flex;
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-gray-200 text-[#40302D]">
+
+
+    <!-- Header con degradado y subtítulo -->
+    <header class="bg-gradient-to-br from-teal-500 to-cyan-600 text-white p-8 sm:p-12 text-center shadow-lg">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">PREVENCIÓN FRENTE A PSEUDOMONAS</h1>
+            <p class="mt-4 text-lg sm:text-xl text-teal-100 max-w-2xl mx-auto"><strong>Guía de recomendaciones para pacientes pediátricos con bronquiectasias y sus familias</strong></p>
+        </div>
+    </header>
+
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8">
+
+
+        <!-- Sección: Podcast Informativo -->
+        <section class="py-2">
+            <div class="bg-white rounded-2xl shadow-lg p-6 text-center">
+                <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">Podcast Informativo</h2>
+                <p class="text-gray-600 mb-4">¡Reprodúcelo y explora la web!</p>
+                <iframe title="Prevención frente a Pseudomonas" allowtransparency="true" height="150" width="100%" style="border: none; min-width: min(100%, 430px);height:150px;" scrolling="no" data-name="pb-iframe-player" src="https://www.podbean.com/player-v2/?i=jfpb2-19175cd-pb&from=pb6admin&share=1&download=1&rtl=0&fonts=Arial&skin=1b1b1b&font-color=auto&logo_link=episode_page&btn-skin=2baf9e" loading="lazy"></iframe>
+            </div>
+        </section>
+
+
+        <!-- Sección: Definiendo el Riesgo -->
+        <section class="py-2">
+            <div class="bg-white rounded-2xl shadow-lg">
+                <div class="collapsible-header" data-color="blue">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-blue-800 text-center">Definiendo el Riesgo</h2>
+                    <div class="toggle-icon icon-bg-blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                    </div>
+                </div>
+                <div class="collapsible-content bg-blue-50">
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 gap-8 items-stretch">
+                            <div class="content-card">
+                                <div class="icon text-7xl mb-4 text-blue-800">💧👃</div>
+                                <h3 class="text-2xl font-semibold mb-2 text-black">El Peligro del Agua en <strong>Aerosol</strong></h3>
+                                <p class="text-lg text-black">La bacteria <strong>Pseudomona aeruginosa</strong> vive en muchos lugares, especialmente en el agua. El mayor riesgo no es tocarla, sino <strong>respirar</strong> <strong>pequeñas gotas de agua contaminada (aerosoles)</strong> que pueden llegar directamente a los pulmones.</p>
+                            </div>
+                            <div class="content-card">
+                                <div class="text-7xl mb-4 text-black">🦠📉</div>
+                                <h3 class="text-2xl font-bold mb-2 text-black">Las Consecuencias de la <strong>Infección</strong></h3>
+                                <p class="text-lg text-black mb-2">En pacientes con bronquiectasias, la <strong>infección crónica por Pseudomonas</strong> (incluso aunque no produzca claros síntomas) se asocia a largo plazo con una <strong>peor evolución respiratoria</strong>.</p>
+                                <p class="text-lg text-black mb-2">El tratamiento de esta bacteria requiere de <strong>pautas antibióticas prolongadas</strong> que no siempre resultan efectivas, precisando en casos sintomáticos o persistentes de <strong>tratamientos intravenosos</strong>.</p>
+                                <p class="text-lg text-black">Por todo ello, las <strong>medidas preventivas</strong> que aparecen a continuación son importantes de cara a <strong>reducir el riesgo de contagio</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Sección: Hábitos de Higiene -->
+        <section class="py-2">
+            <div class="bg-white rounded-2xl shadow-lg">
+                <div class="collapsible-header" data-color="purple">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-purple-800 text-center">Hábitos de Higiene: Tu Primera Defensa</h2>
+                    <div class="toggle-icon icon-bg-purple">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                    </div>
+                </div>
+                <div class="collapsible-content bg-purple-50">
+                     <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div class="content-card">
+                                <div class="icon mb-4 text-[#00A6A6]">🧼</div>
+                                <h3 class="text-2xl font-semibold mb-2">Higiene <strong>Personal</strong> Rigurosa</h3>
+                                <p class="text-center text-lg"><strong>Lavarse las manos</strong> con frecuencia y <strong>taparse la boca al toser</strong> son gestos sencillos pero muy poderosos para evitar la propagación de gérmenes.</p>
+                            </div>
+                            <div class="content-card">
+                                <div class="icon mb-4 text-[#F2A341]">🚫</div>
+                                <h3 class="text-2xl font-semibold mb-2">No Compartir <strong>Objetos</strong></h3>
+                                <p class="text-center text-lg">Evitar compartir <strong>vasos, cubiertos o juguetes</strong>, especialmente con otros niños que tengan <strong>problemas respiratorios</strong>.</p>
+                            </div>
+                            <div class="content-card">
+                                <div class="icon mb-4 text-[#F26A4B]">🦷</div>
+                                <h3 class="text-2xl font-semibold mb-2">Cambiar el <strong>Cepillo de Dientes</strong></h3>
+                                <p class="text-center text-lg">Después de un tratamiento para eliminar la <strong>Pseudomona</strong>, es importante <strong>cambiar el cepillo de dientes o el cabezal del cepillo eléctrico</strong> para evitar una posible reinfección.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Sección: Actividades a Evitar -->
+        <section class="py-2">
+            <div class="bg-white rounded-2xl shadow-lg">
+                <div class="collapsible-header" data-color="red">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-red-600 text-center">Actividades a Evitar Siempre</h2>
+                     <div class="toggle-icon icon-bg-red">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                    </div>
+                </div>
+                <div class="collapsible-content bg-red-50">
+                    <div class="p-6">
+                        <p class="text-xl text-center max-w-3xl mx-auto mb-8">Estos entornos tienen una <strong>alta probabilidad</strong> de generar aerosoles de agua contaminada con <strong>Pseudomona</strong>. Es mejor evitarlos por completo.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                             <div class="content-card border-l-4 border-red-200">
+                                <div class="icon mb-2">🔵🔵🔵</div><h3 class="text-xl font-semibold">Agua <strong>Estancada</strong></h3>
+                                <p class="text-base mt-2">Hay un riesgo <strong>alto</strong> de que el agua tenga bacterias en <strong>estanques y canales</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-red-200">
+                                <div class="icon mb-2">♻️</div><h3 class="text-xl font-semibold"><strong>Compost</strong> y Abono</h3>
+                                <p class="text-base mt-2">Pueden tener <strong>Pseudomona</strong> y el hongo <strong>Aspergillus</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-red-200">
+                                <div class="icon mb-2">🌿🦋</div><h3 class="text-xl font-semibold">Invernaderos y <strong>Mariposarios</strong></h3>
+                                <p class="text-base mt-2">Los <strong>aparatos que echan vapor de agua</strong> en estos lugares son conocidos por tener <strong>Pseudomona</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-red-200">
+                                <div class="icon mb-2">🛀</div><h3 class="text-xl font-semibold">Jacuzzis y <strong>Spas</strong></h3>
+                                <p class="text-base mt-2">Existe evidencia <strong>sólida</strong> de la presencia de <strong>Pseudomona</strong> en el agua <strong>caliente aerosolizada</strong>.</p>
+                            </div>
+                             <div class="content-card border-l-4 border-red-200">
+                                <div class="icon mb-2">🐳</div><h3 class="text-xl font-semibold">Juguetes que <strong>Acumulan Agua</strong></h3>
+                                <p class="text-base mt-2">Hay que evitarlos si el agua se queda <strong>dentro y no se seca</strong>.</p>
+                            </div>
+                             <div class="content-card border-l-4 border-red-200">
+                                <div class="icon mb-2">🐎</div><h3 class="text-xl font-semibold">Limpieza de <strong>Establos</strong></h3>
+                                <p class="text-base mt-2">Hay riesgo de contagiarse con <strong>Aspergillus</strong> y <strong>Pseudomona</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-red-200">
+                                <div class="icon mb-2">💨</div><h3 class="text-xl font-semibold"><strong>Nebulización</strong> al Aire Libre</h3>
+                                <p class="text-base mt-2">El <strong>aerosol</strong> podría <strong>contener Pseudomonas</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-red-200">
+                                <div class="icon mb-2">🐠</div><h3 class="text-xl font-semibold"><strong>Peceras</strong> (sobretodo de peces tropicales)</h3>
+                                <p class="text-base mt-2">Se han visto <strong>casos de infección</strong> relacionados con ellas.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Sección: Actividades con Precaución -->
+        <section class="py-2">
+            <div class="bg-white rounded-2xl shadow-lg">
+                <div class="collapsible-header" data-color="orange">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-[#F2A341] text-center">Actividades a Realizar con Precaución</h2>
+                    <div class="toggle-icon icon-bg-orange">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                    </div>
+                </div>
+                <div class="collapsible-content bg-orange-50">
+                    <div class="p-6">
+                        <p class="text-xl text-center max-w-3xl mx-auto mb-8">Estas actividades son <strong>generalmente seguras</strong> si se toman las <strong>medidas de higiene adecuadas</strong> para minimizar el riesgo.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">💨</div><h3 class="text-xl font-semibold"><strong>Aire</strong> Acondicionado</h3>
+                                <p class="text-base mt-2">Evitar solo si <strong>gotea agua</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🏺</div><h3 class="text-xl font-semibold"><strong>Arcilla</strong> de Modelar</h3>
+                                <p class="text-base mt-2">Debe dejarse <strong>secar</strong> primero si está <strong>húmeda</strong> en el empaquetado.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">👷🏻‍♂️👢🔵</div><h3 class="text-xl font-semibold"><strong>Areneros</strong> y Charcos</h3>
+                                <p class="text-base mt-2"><strong>Cubrir areneros</strong> para que no acumulen agua de lluvia. Los <strong>charcos en el barro</strong> producen <strong>poco aerosol</strong> al saltar en ellos aunque contengan bacterias, los charcos en el pavimento son seguros.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">⛰️</div><h3 class="text-xl font-semibold"><strong>Cuevas</strong></h3>
+                                <p class="text-base mt-2">Ambientes <strong>húmedos</strong>, pero <strong>sin aerosolización</strong> ni contacto directo. No es necesario evitarlas.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🚽</div><h3 class="text-xl font-semibold"><strong>Descarga</strong> del Inodoro</h3>
+                                <p class="text-base mt-2"><strong>Bajar la tapa</strong> antes de tirar de la cadena para evitar <strong>aerosoles</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🚿</div><h3 class="text-xl font-semibold"><strong>Duchas</strong></h3>
+                                <p class="text-base mt-2">Dejar correr el <strong>agua caliente</strong> durante <strong>1-2 minutos</strong> antes de ducharse.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🌹</div><h3 class="text-xl font-semibold"><strong>Floreros</strong></h3>
+                                <p class="text-base mt-2">El <strong>agua debe</strong> de <strong>cambiarse</strong> cuando empiece a oler, <strong>recortar las hojas de los tallos</strong> para que no queden sumergidas en el agua.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🚰</div><h3 class="text-xl font-semibold"><strong>Grifos</strong> Poco Usados</h3>
+                                <p class="text-base mt-2">Dejar correr el <strong>agua</strong> durante <strong>1 minuto al día</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">☁️</div><h3 class="text-xl font-semibold"><strong>Humidificadores</strong> y Vaporizadores</h3>
+                                <p class="text-base mt-2"><strong>Mantener limpio</strong> el <strong>reservorio</strong> del dispositivo, no utilizar si se ha mantenido la misma agua mucho tiempo.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🧑‍🌾</div><h3 class="text-xl font-semibold"><strong>Jardinería</strong> y Parques</h3>
+                                <p class="text-base mt-2">Riesgo <strong>bajo</strong> si se lavan bien las <strong>manos y la cara</strong> después. Usar <strong>geles desinfectantes</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🌊</div><h3 class="text-xl font-semibold">Mar, <strong>Lagos y Ríos</strong></h3>
+                                <p class="text-base mt-2">Seguro en lugares de baño permitidos y <strong>limpios</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">❄️</div><h3 class="text-xl font-semibold"><strong>Nieve</strong></h3>
+                                <p class="text-base mt-2">La nieve <strong>fresca y blanca</strong> se considera <strong>segura</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🎢</div><h3 class="text-xl font-semibold"><strong>Parques</strong> Acuáticos</h3>
+                                <p class="text-base mt-2">Si usan agua <strong>tratada y desinfectada</strong>, el riesgo es bajo.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🔫</div><h3 class="text-xl font-semibold"><strong>Pistolas</strong> de Agua</h3>
+                                <p class="text-base mt-2">Seguro si se <strong>vacían y secan</strong> después de usar. Emplear agua <strong>fresca</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🏊‍♀️</div><h3 class="text-xl font-semibold"><strong>Piscinas</strong> Cloradas</h3>
+                                <p class="text-base mt-2"><strong>Seguras</strong> si se mantienen <strong>bien</strong>. Cuidado con piscinas privadas.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🐬</div><h3 class="text-xl font-semibold"><strong>Piscinas</strong> de Acuarios</h3>
+                                <p class="text-base mt-2">Solo es necesaria <strong>higiene de manos</strong>, el agua no se aerosoliza.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">👶</div><h3 class="text-xl font-semibold"><strong>Piscinas</strong> Infantiles</h3>
+                                <p class="text-base mt-2">Seguras si se <strong>vacían y secan</strong> después de cada uso.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-orange-200">
+                                <div class="icon mb-2">🐾</div><h3 class="text-xl font-semibold"><strong>Zoos</strong> y Granjas</h3>
+                                <p class="text-base mt-2">Evitar <strong>agua estancada</strong> y <strong>heno mohoso</strong>. La higiene de manos es <strong>fundamental</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Sección: Actividades que No Deben Evitarse -->
+        <section class="py-2">
+            <div class="bg-white rounded-2xl shadow-lg">
+                <div class="collapsible-header" data-color="teal">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-[#00A6A6] text-center">Actividades que No Deben Evitarse</h2>
+                    <div class="toggle-icon icon-bg-teal">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                    </div>
+                </div>
+                <div class="collapsible-content bg-teal-50">
+                    <div class="p-6">
+                        <p class="text-xl text-center max-w-3xl mx-auto mb-8">El riesgo en estas situaciones es <strong>mínimo o nulo</strong>.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="content-card border-l-4 border-teal-200">
+                                <div class="icon mb-4">🍶</div>
+                                <h3 class="text-2xl font-semibold">Beber <strong>Agua Potable</strong></h3>
+                                <p class="text-lg">No hay <strong>evidencia de riesgo</strong> al beber agua del grifo o embotellada. No es necesario <strong>hervirla</strong>.</p>
+                            </div>
+                            <div class="content-card border-l-4 border-teal-200">
+                                <div class="icon mb-4">🦷</div>
+                                <h3 class="text-2xl font-semibold">Visitas al <strong>Dentista</strong></h3>
+                                <p class="text-lg">Una buena salud <strong>bucal</strong> es <strong>fundamental</strong> y puede ayudar a <strong>prevenir infecciones</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <footer class="bg-[#40302D] text-white text-center p-6 pt-2 pb-0">
+        <p>Esta guía ofrece recomendaciones generales. Consulte a su neumólogo pediátrico para recibir consejos personalizados.</p>
+    </footer>
+
+
+    <div class="bg-[#40302D] text-white text-center pt-0 pb-4">
+        <a href="#" id="creditos-link" class="text-white hover:underline text-sm italic"><strong>Créditos</strong></a>
+        <p class="text-xs mt-1"><strong>2025</strong></p>
+    </div>
+
+
+    <!-- Modal de Créditos -->
+    <div id="creditos-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="close-modal" class="modal-close-button">&times;</button>
+            <p class="text-center text-base">
+                Infografía Web creada por David Tejero Sánchez, neumólogo pediátrico en Madrid, mediante Gemini 2.5 pro y Notebook LM, basada en las recomendaciones de las guías de práctica clínica internacionales y nacionales más recientes a fecha de julio de 2025. Se prohibe su copia o modificación.
+            </p>
+        </div>
+    </div>
+    
+    <!-- Botón "Volver Arriba" -->
+    <button id="back-to-top-btn">
+        &#x2191;
+    </button>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const collapsibleHeaders = document.querySelectorAll('.collapsible-header');
+            const creditosLink = document.getElementById('creditos-link');
+            const creditosModal = document.getElementById('creditos-modal');
+            const closeModalButton = document.getElementById('close-modal');
+            const backToTopBtn = document.getElementById('back-to-top-btn');
+
+
+            // --- Lógica para Secciones Colapsables ---
+            collapsibleHeaders.forEach(header => {
+                const content = header.nextElementSibling;
+                const icon = header.querySelector('.toggle-icon');
+                const color = header.dataset.color;
+
+
+                header.addEventListener('click', () => {
+                    const isExpanded = content.style.maxHeight && content.style.maxHeight !== '0px';
+
+
+                    if (isExpanded) {
+                        // Colapsar la sección
+                        content.style.maxHeight = '0px';
+                        content.style.opacity = '0';
+                        icon.classList.remove('rotated');
+                        header.classList.remove(`active-border-${color}`);
+                        
+                        // Ocultar tarjetas para la proxima animación
+                        const cards = content.querySelectorAll('.content-card');
+                        cards.forEach(card => card.classList.remove('card-visible'));
+
+
+                    } else {
+                        // Expandir la sección
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        content.style.opacity = '1';
+                        icon.classList.add('rotated');
+                        header.classList.add(`active-border-${color}`);
+
+
+                        // Animar la entrada de las tarjetas de forma escalonada
+                        const cards = content.querySelectorAll('.content-card');
+                        cards.forEach((card, index) => {
+                            setTimeout(() => {
+                                card.classList.add('card-visible');
+                            }, (index + 1) * 100); // Retraso de 100ms por cada tarjeta
+                        });
+                    }
+                });
+            });
+
+
+            // --- Lógica del Modal de Créditos ---
+            const toggleModal = (show) => {
+                if (show) {
+                    creditosModal.classList.add('visible');
+                } else {
+                    creditosModal.classList.remove('visible');
+                }
+            };
+
+
+            creditosLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                toggleModal(true);
+            });
+
+
+            closeModalButton.addEventListener('click', () => toggleModal(false));
+
+
+            creditosModal.addEventListener('click', (e) => {
+                if (e.target === creditosModal) {
+                    toggleModal(false);
+                }
+            });
+
+
+            // --- Lógica del Botón "Volver Arriba" ---
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.add('show');
+                } else {
+                    backToTopBtn.classList.remove('show');
+                }
+            });
+
+
+            backToTopBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                collapsibleHeaders.forEach(header => {
+                    const content = header.nextElementSibling;
+                    const icon = header.querySelector('.toggle-icon');
+                    const color = header.dataset.color;
+                    if (content.style.maxHeight && content.style.maxHeight !== '0px') {
+                        content.style.maxHeight = '0px';
+                        content.style.opacity = '0';
+                        icon.classList.remove('rotated');
+                        header.classList.remove(`active-border-${color}`);
+                        content.querySelectorAll('.content-card').forEach(card => card.classList.remove('card-visible'));
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
